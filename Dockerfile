@@ -9,18 +9,22 @@ ADD --chmod=644 --checksum=sha256:995811d01e307e43e0e8a06fb366056e5ef708f3a99223
 FROM ubuntu:22.04
 
 # Selkies bundles its own X server, sound server and desktop.
-# The other packages are what KNIME and its embedded Chromium need.
+# The other packages are what KNIME and its embedded Chromium need, a terminal,
+# and xrdb (x11-xserver-utils), which Selkies uses to scale the desktop on HiDPI screens.
 RUN --mount=from=downloads,target=/downloads \
     apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install --no-install-recommends -y \
         ca-certificates \
         fonts-dejavu-core \
         libasound2 \
+        libdbus-glib-1-2 \
         libegl1 \
         libgbm1 \
         libgtk-3-0 \
         libnss3 \
-        xterm \
+        libxtst6 \
+        x11-xserver-utils \
+        xfce4-terminal \
         /downloads/selkies.deb \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --uid 1000 --shell /bin/bash knime \
@@ -39,7 +43,8 @@ COPY knime.desktop /usr/share/applications/
 
 # Plain HTTP, as TLS is terminated by the reverse proxy (or not needed on localhost).
 # KNIME 5.5 does not support Wayland.
-ENV SELKIES_PUBLIC=true \
+ENV LANG=C.UTF-8 \
+    SELKIES_PUBLIC=true \
     SELKIES_PORT=8080 \
     SELKIES_ENABLE_HTTPS=false \
     SELKIES_WAYLAND=false \
