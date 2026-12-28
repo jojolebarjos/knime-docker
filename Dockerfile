@@ -42,12 +42,14 @@ RUN --mount=from=downloads,target=/downloads \
 COPY knime.desktop /usr/share/applications/
 
 # Plain HTTP, as TLS is terminated by the reverse proxy (or not needed on localhost).
-# KNIME 5.5 does not support Wayland.
+# KNIME 5.5 does not support Wayland, and its interface ignores HiDPI scaling, so let the
+# browser enlarge the desktop instead (can be changed in the Selkies menu).
 ENV LANG=C.UTF-8 \
     SELKIES_PUBLIC=true \
     SELKIES_PORT=8080 \
     SELKIES_ENABLE_HTTPS=false \
     SELKIES_WAYLAND=false \
+    SELKIES_USE_CSS_SCALING=true \
     SELKIES_QUARANTINE_XDG=off \
     SELKIES_BASIC_AUTH_USER=knime
 
