@@ -42,6 +42,7 @@ RUN --mount=from=downloads,target=/downloads \
     && grep -q '^-XX:MaxRAMPercentage=50$' /opt/knime/knime.ini
 
 # Extensions for ENID. Keep the update site in line with the KNIME version.
+# The Pixi cache is a leftover from installing the bundled Python environments.
 RUN /opt/knime/knime \
         -nosplash \
         --launcher.suppressErrors \
@@ -54,7 +55,7 @@ RUN /opt/knime/knime \
         -installIU org.knime.features.timeseries-analysis.feature.group \
         -installIU org.knime.python.features.llm.feature.group \
         -installIU org.knime.features.ai.assistant.feature.group \
-    && rm -rf /tmp/workspace
+    && rm -rf /tmp/workspace /opt/knime/bundling/.pixi-cache
 
 COPY knime.desktop /usr/share/applications/
 
