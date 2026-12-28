@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=KNIME Analytics Platform
+Exec=/opt/knime/knime
+Icon=/opt/knime/icon.xpm
+Categories=Development;Science;
+Terminal=false
