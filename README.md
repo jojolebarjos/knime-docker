@@ -5,6 +5,9 @@ The desktop is streamed by [Selkies](https://github.com/selkies-project/selkies)
 
 KNIME's [official Docker image](https://hub.docker.com/r/knime/knime-full) only provides the executor, not the workbench.
 
+The image includes the Python, text processing, optimization, time series, LLM and AI assistant extensions.
+Extensions installed from within KNIME are not kept when the container is replaced; add them to the `Dockerfile` instead.
+
 ## Docker
 
 ```sh
@@ -36,6 +39,11 @@ Add a session launcher with an *External environment*:
 | Strip session URL path prefix | enabled |
 | Environment variable | `SELKIES_ENABLE_BASIC_AUTH=false` (Renku handles the login) |
 | Resource class | `large` (7 GB RAM) or more |
+
+## HiDPI screens
+
+By default, the browser enlarges the desktop, which is slightly blurry.
+For a sharper image, turn on *HiDPI* in the Selkies menu (Ctrl+Shift+M), then adjust *Menu > Interface scale* in KNIME.
 
 ## Memory
 

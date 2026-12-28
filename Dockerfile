@@ -8,6 +8,8 @@ ADD --chmod=644 --checksum=sha256:995811d01e307e43e0e8a06fb366056e5ef708f3a99223
 
 FROM ubuntu:22.04
 
+ENV LANG=C.UTF-8
+
 # Selkies bundles its own X server, sound server and desktop.
 # The other packages are what KNIME and its embedded Chromium need, a terminal,
 # and xrdb (x11-xserver-utils), which Selkies uses to scale the desktop on HiDPI screens.
@@ -39,13 +41,27 @@ RUN --mount=from=downloads,target=/downloads \
     && sed -i 's/^-Xmx.*/-XX:MaxRAMPercentage=50/' /opt/knime/knime.ini \
     && grep -q '^-XX:MaxRAMPercentage=50$' /opt/knime/knime.ini
 
+# Extensions for ENID. Keep the update site in line with the KNIME version.
+RUN /opt/knime/knime \
+        -nosplash \
+        --launcher.suppressErrors \
+        -application org.eclipse.equinox.p2.director \
+        -data /tmp/workspace \
+        -repository https://update.knime.com/analytics-platform/5.5/5.5.2 \
+        -installIU org.knime.features.python3.scripting.feature.group \
+        -installIU org.knime.features.ext.textprocessing.feature.group \
+        -installIU org.knime.features.optimization.feature.group \
+        -installIU org.knime.features.timeseries-analysis.feature.group \
+        -installIU org.knime.python.features.llm.feature.group \
+        -installIU org.knime.features.ai.assistant.feature.group \
+    && rm -rf /tmp/workspace
+
 COPY knime.desktop /usr/share/applications/
 
 # Plain HTTP, as TLS is terminated by the reverse proxy (or not needed on localhost).
 # KNIME 5.5 does not support Wayland, and its interface ignores HiDPI scaling, so let the
 # browser enlarge the desktop instead (can be changed in the Selkies menu).
-ENV LANG=C.UTF-8 \
-    SELKIES_PUBLIC=true \
+ENV SELKIES_PUBLIC=true \
     SELKIES_PORT=8080 \
     SELKIES_ENABLE_HTTPS=false \
     SELKIES_WAYLAND=false \
